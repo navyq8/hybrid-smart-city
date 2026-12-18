@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 240" width="980" height="240" role="img" aria-labelledby="title">
+  <title id="title">Simulated Wind 1 measurement with 300 ADC counts</title>
+  <rect width="980" height="240" rx="18" fill="#0c1c28"/>
+  <g font-family="ui-monospace, Consolas, monospace" fill="#99b5c5">
+    <g font-size="15" letter-spacing="2">
+      <text x="36" y="42">SELECTOR</text><text x="290" y="42">SIMULATED INPUT</text>
+      <text x="635" y="42">TEST LOAD · 250 Ω</text>
+    </g>
+    <g font-size="19">
+      <circle cx="45" cy="89" r="7" stroke="#7b98ab" fill="none" stroke-width="2"/>
+      <text x="68" y="96">Solar 1</text>
+      <circle cx="45" cy="136" r="7" stroke="#7b98ab" fill="none" stroke-width="2"/>
+      <text x="68" y="143">Solar 2</text>
+      <circle cx="45" cy="183" r="8" fill="#76e4ce"/>
+      <text x="68" y="190" fill="#76e4ce">Wind 1</text>
+      <path d="M158 183H215V130H257M248 121L257 130L248 139" fill="none" stroke="#76e4ce" stroke-width="2.5"/>
+      <text x="290" y="94" fill="#f2f7ff">300 counts × 16</text>
+      <path d="M291 128h238" stroke="#76e4ce" stroke-width="12" stroke-dasharray="11 4"/>
+      <text x="290" y="190">5.15 V reference</text>
+      <path d="M554 130H601M592 121L601 130L592 139" fill="none" stroke="#76e4ce" stroke-width="2.5"/>
+      <text x="635" y="142" fill="#f2f7ff">3.02 V · 12.08 mA</text>
+    </g>
+    <text x="632" y="108" font-size="49" font-weight="bold" fill="#76e4ce">36.49 <tspan font-size="27">mW</tspan></text>
+    <rect x="635" y="166" width="307" height="9" rx="4" fill="#314656"/>
+    <rect x="635" y="166" width="78" height="9" rx="4" fill="#76e4ce"/>
+    <text x="635" y="205" font-size="15">0</text><text x="942" y="205" text-anchor="end" font-size="15">144 mW</text>
+  </g>
+</svg>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar and wind meter · Bench simulator</title>
+<style>
+:root {color-scheme:dark;--ink:#ecf5f6;--dim:#a0b9c5;--mint:#77e5cb;--warm:#ffbd79;--edge:#254355;--panel:#0c1c28}
+* {box-sizing:border-box}
+body {margin:0;background:#07131c;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main {max-width:1040px;margin:0 auto;padding:clamp(18px,5vw,56px) clamp(15px,3vw,34px)}
+h1 {font-weight:620;font-size:clamp(31px,5vw,54px);letter-spacing:-.05em;line-height:1.15;margin:14px 0 10px}
+p {margin:0;color:var(--dim)}
+small,code,output {font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+small {color:var(--dim);font-size:13px;letter-spacing:.09em}
+header, .between {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header small:first-child,output {color:var(--mint)}
+article {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0 18px}
+section {background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:clamp(16px,3vw,28px);min-width:0}
+h2 {margin:0 0 12px;font-size:18px;font-weight:550}
+label,button {cursor:pointer}
+input {accent-color:var(--mint);vertical-align:middle}
+input[type=checkbox] {width:17px;height:17px;margin:0 5px 2px 0}
+.chips {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chips label,button {color:var(--ink);background:#0a1620;border:1px solid var(--edge);border-radius:8px;padding:9px 5px;display:block;font-size:14px;text-align:center}
+.chips label:has(:checked) {border-color:var(--mint);background:#123432}
+.chips small {display:block;margin-top:2px;font-size:12px}
+hr {border:0;border-top:1px solid var(--edge);margin:18px 0}
+#adc {width:100%;margin:12px 0 0;height:28px;cursor:pointer}
+#count {font-size:22px}
+button {padding:6px 12px;color:var(--mint)}
+button:hover,.chips label:hover {border-color:var(--mint)}
+.fault {display:block;margin-top:12px;font-size:15px}
+#source {display:inline-flex;align-items:center;gap:8px}
+#source::before {content:"";background:currentColor;width:.55em;height:.55em;border-radius:50%}
+#power {font-size:clamp(39px,5.2vw,63px);letter-spacing:-.05em;line-height:1.25;display:block;margin:18px 0 2px}
+#power span {font-size:.55em;letter-spacing:normal}
+#electrical {font-size:clamp(17px,2vw,22px);color:var(--ink)}
+#track {background:var(--edge);height:9px;margin:21px 0 6px;border-radius:8px;overflow:hidden}
+#fill {height:100%;background:var(--mint);width:0}
+#status {font-size:15px;min-height:3em}
+.warn {color:var(--warm)}
+#window {height:60px;display:grid;grid-template-columns:repeat(16,1fr);align-items:end;gap:4px;margin:10px 0;background:repeating-linear-gradient(0deg,var(--edge),var(--edge) 1px,transparent 1px,transparent 20px)}
+#window i {display:block;background:var(--mint);border-radius:3px 3px 0 0}
+#window i.clip {background:var(--warm)}
+footer {font-size:14px;color:var(--dim)}
+footer code {display:block;margin:6px 0;color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:720px) {
+  article {grid-template-columns:1fr;margin-top:18px}
+  #power {margin-top:8px}
+  #track {margin-top:12px}
+  #status {min-height:0}
+  hr {margin:12px 0}
+  header small {font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header><small>HYBRID SMART CITY</small><small>OFFLINE SIMULATOR</small></header>
+  <h1>Solar and wind meter</h1>
+  <p>Change the simulated input or interrupt a contact. Watch what the meter can still report.</p>
+  <article>
+    <section aria-label="Simulated inputs">
+      <h2>Selector contacts</h2>
+      <div class="chips">
+        <label><input id="roof" type="checkbox">Solar 1<small>D8</small></label>
+        <label><input id="tracker" type="checkbox">Solar 2<small>D9</small></label>
+        <label><input id="wind" type="checkbox" checked>Wind 1<small>D10</small></label>
+      </div>
+      <hr>
+      <div class="between"><label for="adc">A0 sample count</label><output id="count" for="adc"></output></div>
+      <input type="range" min="0" max="1023" step="1" value="300" id="adc">
+      <div class="between"><small>0</small><button type="button" id="reset">Reset example</button><small>1023</small></div>
+      <hr>
+      <label class="fault"><input type="checkbox" id="bounce">Open selector at sample 8</label>
+      <label class="fault"><input type="checkbox" id="clip">Clip sample 8 to full scale</label>
+    </section>
+    <section aria-label="Load measurement" aria-live="polite">
+      <div class="between"><small>250 Ω TEST LOAD</small><output id="source"></output></div>
+      <output id="power"></output>
+      <output id="electrical"></output>
+      <div id="track"><div id="fill"></div></div>
+      <div class="between"><small>0</small><small>144 mW</small></div>
+      <hr>
+      <small>16 ADC SAMPLES</small>
+      <div id="window" aria-hidden="true"></div>
+      <p id="status"></p>
+    </section>
+  </article>
+  <footer>
+    <small>REFERENCE MODEL</small>
+    <code>V = mean(counts) × 5.15 ÷ 1023 × 2</code>
+    <code>mA = 1000 × V ÷ 250 &nbsp; · &nbsp; mW = V × mA</code>
+    <p>Only the bar saturates at 144 mW. Simulated values illustrate the conversion and do not set electrical limits.</p>
+  </footer>
+</main>
+<script id="model">
+function measure(raw, contacts, bounce, clip) {
+  // Mirror the AVR's single-precision arithmetic at each operation.
+  const f = Math.fround;
+  const selected = contacts.filter(Boolean);
+  const source = !bounce && selected.length === 1 ? selected[0] : null;
+  const counts = Array.from({length:16}, (_, i) => clip && i === 7 ? 1023 : raw);
+  if (counts.some(n => n >= 1023)) return {valid:false, source, counts};
+  const mean = counts.reduce((a,b) => a+b, 0) / 16;
+  const pin = f(f(mean * f(5.15)) / 1023);
+  const volts = f(f(pin * 20000) / 10000);
+  const milliamps = f(f(1000 * volts) / 250);
+  return {valid:true, source, counts, volts, milliamps, milliwatts:f(volts * milliamps)};
+}
+</script>
+<script>
+const el = id => document.getElementById(id);
+function render() {
+  const raw = Number(el('adc').value);
+  const contacts = [el('roof').checked && 'Solar 1', el('tracker').checked && 'Solar 2', el('wind').checked && 'Wind 1'];
+  const r = measure(raw, contacts, el('bounce').checked, el('clip').checked);
+  el('count').textContent = raw;
+  el('source').textContent = r.source || 'Unknown source';
+  el('source').className = r.source ? '' : 'warn';
+  el('power').innerHTML = r.valid ? r.milliwatts.toFixed(2) + ' <span>mW</span>' : 'N/A';
+  el('electrical').textContent = r.valid ? r.volts.toFixed(2) + ' V · ' + r.milliamps.toFixed(2) + ' mA' : 'V and mA unavailable';
+  el('fill').style.width = (r.valid ? Math.min(100, 100 * r.milliwatts / 144) : 0) + '%';
+  el('window').innerHTML = r.counts.map(n => '<i class="' + (n >= 1023 ? 'clip' : '') + '" style="height:' + 100*n/1023 + '%"></i>').join('');
+  const notes = [];
+  if (!r.valid) notes.push('Full-scale input invalidates the entire window.');
+  if (!r.source) notes.push('One contact must stay closed and the other two open to identify the source.');
+  el('status').className = notes.length ? 'warn' : '';
+  el('status').textContent = notes.join(' ') || 'One steady contact identifies the source. All 16 readings are below full scale.';
+}
+document.querySelectorAll('input').forEach(input => input.oninput = render);
+el('reset').onclick = () => {
+  for (const id of ['roof','tracker','bounce','clip']) el(id).checked = false;
+  el('wind').checked = true;
+  el('adc').value = 300;
+  render();
+};
+render();
+</script>
+</body>
+</html>
